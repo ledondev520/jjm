@@ -40,20 +40,32 @@ class Tester:
         project_folder = os.path.join(os.path.abspath("."), dirname)
         test_cases_dir_path = os.path.join(project_folder, TEST_CASES_DIR)
         out_dir_path = os.path.join(project_folder, OUT_DIR)
-        for case_file in os.listdir(test_cases_dir_path):
+        case_files = os.listdir(test_cases_dir_path)
+        skip = {
+            name.removesuffix(".toml") for name in getattr(args, "skip", [])
+        }
+        unknown = skip - {name.removesuffix(".toml") for name in case_files}
+        if unknown:
+            raise SystemExit("Unknown test case: " + ", ".join(sorted(unknown)))
+
+        selected = [
+            name for name in case_files if name.removesuffix(".toml") not in skip
+        ]
+        for case_file in selected:
             self.process_file(
                 os.path.join(test_cases_dir_path, case_file),
-                os.path.join(out_dir_path, case_file.split(".")[0]),
+                os.path.join(out_dir_path, case_file.removesuffix(".toml")),
                 args.source,
             )
+        return selected
 
     def run_tests(self, args: argparse.Namespace):
         # `jjm test` has source and directory paramters
-        self.generate_results(args)
+        selected = self.generate_results(args)
         dirname = args.directory
         out_dir = os.path.join(self.pwd, dirname, OUT_DIR)
         cases_dir = os.path.join(self.pwd, dirname, TEST_CASES_DIR)
-        for case_file in os.listdir(cases_dir):
+        for case_file in selected:
             case_data = toml.load(os.path.join(cases_dir, case_file))
             correct_result = case_data["main"]["out"].rstrip()
             with open(

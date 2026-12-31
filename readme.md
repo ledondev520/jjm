@@ -27,6 +27,10 @@ options:
 
 `test <file>` runs the program against cases in `cases` folder and compares results.
 
+Use `jjm test sol.py --skip 2 example.toml` to omit selected cases from both
+execution and comparison. You can repeat `--skip`. Unknown names stop the
+command before it runs any cases. Skipped output files are left untouched.
+
 `gen_in <list of filenames> `generates specified test files in `cases` folder. Extensions are ignored (i.e `jjm gen_in 1.toml ` Would produce 1.toml.toml file with default config. See `jjm sample`).
 
 `sample` prints basic sample for a test_case file

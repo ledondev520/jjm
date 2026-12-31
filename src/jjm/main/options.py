@@ -48,6 +48,14 @@ def _configure_test_parser(
         help="Path to source file",
     )
 
+    test_parser.add_argument(
+        "--skip",
+        action="extend",
+        nargs="+",
+        default=[],
+        metavar="CASE",
+        help="Skip case names, with or without the .toml suffix.",
+    )
     test_parser.set_defaults(func=default_function)
 
 
